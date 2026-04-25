@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>10K Trainer — Race Day Jun 21, 2026</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">10K</span>
+      <div>
+        <h1>10K Trainer</h1>
+        <p id="countdown" class="muted">Race day — Sun Jun 21, 2026</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="today" class="active">Today</button>
+      <button data-tab="plan">Plan</button>
+      <button data-tab="log">Log</button>
+      <button data-tab="insights">Insights</button>
+      <button data-tab="settings">Settings</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- TODAY -->
+    <section id="tab-today" class="tab active">
+      <div class="grid">
+        <div class="card hero">
+          <div class="kicker" id="today-date"></div>
+          <h2 id="today-title">Loading…</h2>
+          <p id="today-detail" class="muted"></p>
+          <div class="targets" id="today-targets"></div>
+          <div class="row">
+            <button id="btn-log-today" class="primary">Log this workout</button>
+            <button id="btn-skip-today" class="ghost">Mark as rest / skip</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Readiness today</h3>
+          <div class="metric-row">
+            <div class="metric"><span class="label">Resting HR</span><span class="val" id="m-rhr">—</span></div>
+            <div class="metric"><span class="label">HRV</span><span class="val" id="m-hrv">—</span></div>
+            <div class="metric"><span class="label">Sleep</span><span class="val" id="m-sleep">—</span></div>
+            <div class="metric"><span class="label">Readiness</span><span class="val" id="m-readiness">—</span></div>
+          </div>
+          <p class="muted small" id="readiness-advice">Connect Oura or paste today's metrics in <a href="#" data-go="settings">Settings</a>.</p>
+          <button id="btn-pull-oura" class="ghost small">Pull from Oura</button>
+        </div>
+
+        <div class="card">
+          <h3>This week</h3>
+          <div id="week-strip" class="week-strip"></div>
+          <div class="metric-row">
+            <div class="metric"><span class="label">Planned</span><span class="val" id="wk-planned">—</span></div>
+            <div class="metric"><span class="label">Logged</span><span class="val" id="wk-logged">—</span></div>
+            <div class="metric"><span class="label">Avg pace</span><span class="val" id="wk-pace">—</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLAN -->
+    <section id="tab-plan" class="tab">
+      <div class="card">
+        <div class="row between">
+          <h2>8-week plan to 10K</h2>
+          <div class="row">
+            <button id="btn-regen-plan" class="ghost small">Regenerate</button>
+            <button id="btn-export-plan" class="ghost small">Export ICS</button>
+          </div>
+        </div>
+        <p class="muted">Built for someone returning to running. Quality on Wed, long run on Sat, easy elsewhere. Adjust days in Settings.</p>
+        <div id="plan-list"></div>
+      </div>
+    </section>
+
+    <!-- LOG -->
+    <section id="tab-log" class="tab">
+      <div class="grid">
+        <div class="card">
+          <h2>Log a run</h2>
+          <form id="run-form" class="form">
+            <label>Date<input type="date" name="date" required></label>
+            <label>Type
+              <select name="type">
+                <option value="easy">Easy</option>
+                <option value="long">Long</option>
+                <option value="tempo">Tempo</option>
+                <option value="intervals">Intervals</option>
+                <option value="race">Race / Time trial</option>
+                <option value="walk-run">Walk-run</option>
+                <option value="cross">Cross-train</option>
+              </select>
+            </label>
+            <label>Distance (mi)<input type="number" step="0.01" name="distance"></label>
+            <label>Duration (min)<input type="number" step="0.1" name="duration"></label>
+            <label>Avg HR<input type="number" step="1" name="hr"></label>
+            <label>Avg cadence (spm)<input type="number" step="1" name="cadence"></label>
+            <label>RPE (1–10)<input type="number" min="1" max="10" name="rpe"></label>
+            <label class="full">Notes<textarea name="notes" rows="2"></textarea></label>
+            <div class="row">
+              <button class="primary" type="submit">Save run</button>
+              <button class="ghost" type="reset">Clear</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Recent runs</h2>
+          <div id="runs-list" class="runs-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSIGHTS -->
+    <section id="tab-insights" class="tab">
+      <div class="grid">
+        <div class="card full">
+          <h2>Weekly mileage</h2>
+          <canvas id="chart-mileage" height="160"></canvas>
+        </div>
+        <div class="card">
+          <h2>Pace trend (easy runs)</h2>
+          <canvas id="chart-pace" height="160"></canvas>
+        </div>
+        <div class="card">
+          <h2>Resting HR &amp; HRV</h2>
+          <canvas id="chart-recovery" height="160"></canvas>
+        </div>
+        <div class="card full">
+          <h2>Coach notes</h2>
+          <ul id="coach-notes" class="bullets"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="tab">
+      <div class="grid">
+        <div class="card">
+          <h2>Runner profile</h2>
+          <form id="profile-form" class="form">
+            <label>Name<input name="name" placeholder="Your name"></label>
+            <label>Age<input type="number" name="age"></label>
+            <label>Resting HR baseline<input type="number" name="rhrBase"></label>
+            <label>Goal 10K pace (min/mi)<input name="goalPace" placeholder="9:30"></label>
+            <label>Race date<input type="date" name="raceDate"></label>
+            <label>Long-run day
+              <select name="longDay">
+                <option value="6">Saturday</option>
+                <option value="0">Sunday</option>
+              </select>
+            </label>
+            <label>Quality day
+              <select name="qualityDay">
+                <option value="3">Wednesday</option>
+                <option value="2">Tuesday</option>
+                <option value="4">Thursday</option>
+              </select>
+            </label>
+            <div class="row"><button type="submit" class="primary">Save</button></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Oura</h2>
+          <p class="muted small">Paste a Personal Access Token from <span class="mono">cloud.ouraring.com → Personal Access Tokens</span>. Stored only in your browser.</p>
+          <form id="oura-form" class="form">
+            <label class="full">Personal Access Token<input name="ouraToken" placeholder="JKLM…"></label>
+            <div class="row">
+              <button class="primary" type="submit">Save token</button>
+              <button id="btn-oura-test" class="ghost" type="button">Test &amp; pull today</button>
+            </div>
+          </form>
+          <details class="mt">
+            <summary>Manual entry / paste JSON</summary>
+            <p class="muted small">If your browser blocks the API call, copy the JSON from the Oura API Explorer or your shortcut and paste here.</p>
+            <textarea id="oura-paste" rows="6" placeholder='{"readiness": 82, "hrv": 64, "rhr": 52, "sleep": 88}'></textarea>
+            <div class="row"><button id="btn-oura-paste" class="ghost" type="button">Save metrics</button></div>
+          </details>
+        </div>
+
+        <div class="card">
+          <h2>Apple Health</h2>
+          <p class="muted small">Apple Health is iOS-only and can't be queried directly from a web app. Export your data (Health app → profile → "Export All Health Data"), unzip, then import <span class="mono">export.xml</span> here.</p>
+          <input type="file" id="health-file" accept=".xml,.zip" />
+          <div id="health-status" class="muted small"></div>
+          <p class="muted small">For continuous sync, set up an Apple Shortcut that POSTs workout data — see the <a href="#" id="shortcut-help">Shortcut recipe</a>.</p>
+        </div>
+
+        <div class="card">
+          <h2>Data</h2>
+          <div class="row">
+            <button id="btn-export" class="ghost">Export JSON</button>
+            <button id="btn-import" class="ghost">Import JSON</button>
+            <button id="btn-wipe" class="danger">Wipe all data</button>
+          </div>
+          <input id="import-file" type="file" accept="application/json" hidden />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="log-dialog">
+    <form method="dialog" id="log-dialog-form" class="form">
+      <h3 id="log-dialog-title">Log workout</h3>
+      <label>Distance (mi)<input type="number" step="0.01" name="distance" required></label>
+      <label>Duration (min)<input type="number" step="0.1" name="duration" required></label>
+      <label>Avg HR<input type="number" name="hr"></label>
+      <label>RPE<input type="number" min="1" max="10" name="rpe"></label>
+      <label class="full">Notes<textarea name="notes" rows="2"></textarea></label>
+      <div class="row">
+        <button value="cancel" class="ghost">Cancel</button>
+        <button value="save" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="shortcut-dialog">
+    <div class="dialog-content">
+      <h3>Apple Shortcut: push workouts to this app</h3>
+      <ol>
+        <li>Open Shortcuts on iPhone, create a new shortcut.</li>
+        <li>Add action <b>Find Workouts</b> → most recent → activity is Running.</li>
+        <li>Add action <b>Get Details of Workouts</b> for distance, duration, average heart rate.</li>
+        <li>Add action <b>Get Contents of URL</b> with method POST and your webhook (or use <i>Save File</i> to iCloud Drive and import via the file picker).</li>
+        <li>Run on a daily automation. Until you have a webhook host, the file-import flow is the simplest.</li>
+      </ol>
+      <form method="dialog"><button class="primary">Got it</button></form>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
